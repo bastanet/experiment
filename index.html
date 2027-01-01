@@ -21,7 +21,7 @@ label{display:flex;justify-content:space-between;color:#c4d0df;font-size:12px;ma
 #log{height:180px;overflow:auto;font:11px/1.6 ui-monospace,monospace;color:#aebdd0}.event{padding:5px 0;border-bottom:1px solid #1d2b3e}.event em{color:var(--gold);font-style:normal}
 .species{display:flex;align-items:center;gap:9px;padding:8px 0;border-bottom:1px solid #1d2b3e}.dot{width:12px;height:12px;border-radius:50%;box-shadow:0 0 14px currentColor}.species small{display:block;color:var(--muted)}
 .note{color:#9aabc0;font-size:12px;margin-top:12px}.foot{color:#71839a;font-size:11px;margin-top:18px}
-.specimen-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.specimen-stat{background:#0e1928;border:1px solid var(--line);border-radius:9px;padding:8px}.specimen-stat b{display:block;font-size:15px}.specimen-stat span{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}.empty-specimen{color:var(--muted);font-size:12px;line-height:1.6}
+.specimen-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.specimen-stat{background:#0e1928;border:1px solid var(--line);border-radius:9px;padding:8px}.specimen-stat b{display:block;font-size:15px}.specimen-stat span{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em} .empty-specimen{color:var(--muted);font-size:12px;line-height:1.6}.memory-row{margin:9px 0}.memory-label{display:flex;justify-content:space-between;font-size:11px;color:#c4d0df}.memory-track{height:7px;background:#26364b;border-radius:8px;overflow:hidden;margin-top:5px}.memory-track i{display:block;height:100%;background:linear-gradient(90deg,#57c9a0,#d4dc83);width:0}.memory-summary{display:grid;grid-template-columns:1fr 1fr;gap:8px}.memory-summary .specimen-stat{padding:9px}
 @media(max-width:820px){.top{display:block}.tag{display:inline-block;margin-top:12px}.layout{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}}
 </style>
 </head>
@@ -41,6 +41,7 @@ label{display:flex;justify-content:space-between;color:#c4d0df;font-size:12px;ma
  <label>Environmental pressure <span id="pressureValue">45%</span></label><input id="pressure" type="range" min="0" max="100" value="45">
  <div class="note">The sliders alter the rules of the world, not individual creatures. There is no “correct” setting.</div></section>
  <section class="panel pad"><h2>SELECTED ORGANISM</h2><div id="specimen" class="empty-specimen">Click a creature in the habitat to inspect its traits and current condition.</div></section>
+ <section class="panel pad"><h2>MEMORY STATISTICS</h2><div id="memoryStats" class="empty-specimen">Waiting for organisms...</div><div class="note">Current living population only. Groups: low &lt; 0.50, medium 0.50–0.74, high ≥ 0.75 memory capacity.</div></section>
  <section class="panel pad"><h2>DOMINANT LINEAGES</h2><div id="species"></div></section>
  <section class="panel pad"><h2>FIELD NOTES</h2><div id="log"></div></section>
 </aside></div>
@@ -96,6 +97,11 @@ function render(){ctx.clearRect(0,0,W,H);ctx.fillStyle='#08111c';ctx.fillRect(0,
  $('generation').textContent=generation;$('population').textContent=creatures.length;$('worldAge').textContent=tick;$('speciesCount').textContent=new Set(creatures.map(c=>c.lineage)).size;
  const season=['Spring','Summer','Autumn','Winter'][Math.floor(tick/850)%4];$('season').textContent='Season: '+season;
  if(selectedId!==null){const selected=creatures.find(c=>c.id===selectedId);if(selected)inspect(selected);else{selectedId=null;inspect(null)}}
+ const total=creatures.length;
+ if(total){const avgCapacity=creatures.reduce((sum,c)=>sum+c.dna.memory,0)/total,avgStored=creatures.reduce((sum,c)=>sum+c.memories.length,0)/total,remembering=creatures.filter(c=>c.memories.length>0).length;
+ const groups=[{name:'Low capacity',n:creatures.filter(c=>c.dna.memory<.5).length},{name:'Medium capacity',n:creatures.filter(c=>c.dna.memory>=.5&&c.dna.memory<.75).length},{name:'High capacity',n:creatures.filter(c=>c.dna.memory>=.75).length}];
+ $('memoryStats').innerHTML=`<div class="memory-summary"><div class="specimen-stat"><b>${avgCapacity.toFixed(2)}</b><span>Average capacity</span></div><div class="specimen-stat"><b>${avgStored.toFixed(2)}</b><span>Memories per organism</span></div><div class="specimen-stat"><b>${Math.round(remembering/total*100)}%</b><span>With active memories</span></div><div class="specimen-stat"><b>${remembering}/${total}</b><span>Remembering now</span></div></div>${groups.map(g=>`<div class="memory-row"><div class="memory-label"><span>${g.name}</span><b>${g.n} · ${Math.round(g.n/total*100)}%</b></div><div class="memory-track"><i style="width:${g.n/total*100}%"></i></div></div>`).join('')}`;
+ }else{$('memoryStats').textContent='No living organisms to measure.'}
  const counts={};for(const c of creatures)counts[c.lineage]=(counts[c.lineage]||0)+1;
  $('species').innerHTML=Object.entries(counts).sort((a,b)=>b[1]-a[1]).slice(0,6).map(([id,n])=>`<div class="species"><i class="dot" style="color:hsl(${lineageColors.get(+id)||180} 78% 66%);background:currentColor"></i><div>Lineage ${id}<small>${n} organism${n===1?'':'s'} · ${Math.max(...creatures.filter(c=>c.lineage==id).map(c=>c.gen))} generations deep</small></div></div>`).join('')||'<span class="muted">The habitat is quiet.</span>';
 }
