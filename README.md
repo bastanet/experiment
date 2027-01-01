@@ -13,6 +13,7 @@ Open [index.html](./index.html) in a modern browser. The prototype is self-conta
 - Lineages persist across generations and compete under changing environmental pressure.
 - Select any organism in the habitat to inspect its energy, age, generation, inherited traits, memory capacity, and active spatial memories.
 - Organisms remember recently successful feeding locations and may revisit them when no food is nearby. Memories fade with time and belong to the individual; only memory capacity is inherited.
+- Live memory statistics compare low, medium, and high inherited memory-capacity groups. The simulation also tracks births, deaths, average completed lifespan, and offspring per born organism for each group.
 - Click empty habitat to add a local nutrient bloom.
 - Pause the simulation or advance it one tick at a time.
 
